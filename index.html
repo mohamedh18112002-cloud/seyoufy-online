@@ -1,1 +1,372 @@
 
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>السيوفي أونلاين | Seyoufy Online</title>
+<style>
+:root{--bg1:#0f2027;--bg2:#2c5364;--win:#1e1f26;--win2:#2a2c36;--txt:#f1f1f1;--muted:#a0a4b0;--acc:#2f81f7;--bar:rgba(20,22,30,.85);--brd:#3a3d4a}
+body.light{--win:#ffffff;--win2:#f0f2f5;--txt:#1b1b1f;--muted:#5f6470;--bar:rgba(245,246,250,.92);--brd:#d5d8de}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;color:var(--txt)}
+#desktop{position:fixed;inset:0 0 48px 0;background:linear-gradient(135deg,var(--bg1),var(--bg2))}
+#icons{display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:12px;height:100%}
+.icon{width:86px;padding:8px 4px;text-align:center;border-radius:8px;cursor:pointer;color:#fff;user-select:none}
+.icon:hover,.icon.sel{background:rgba(255,255,255,.15)}
+.icon .e{font-size:34px;display:block}
+.icon span{font-size:12px;text-shadow:0 1px 3px #000}
+#taskbar{position:fixed;bottom:0;left:0;right:0;height:48px;background:var(--bar);backdrop-filter:blur(12px);display:flex;align-items:center;gap:6px;padding:0 8px;border-top:1px solid var(--brd);z-index:9999}
+#startBtn{background:var(--acc);color:#fff;border:0;border-radius:8px;height:36px;padding:0 14px;font-weight:bold;cursor:pointer;font-family:inherit;font-size:14px}
+#tasks{flex:1;display:flex;gap:4px;overflow-x:auto}
+.task{background:var(--win2);color:var(--txt);border:1px solid var(--brd);border-radius:6px;height:34px;padding:0 10px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.task.active{border-bottom:3px solid var(--acc)}
+#clock{font-size:12px;text-align:center;min-width:80px;line-height:1.3}
+#startMenu{position:fixed;bottom:56px;inset-inline-start:8px;width:330px;max-width:calc(100vw - 16px);max-height:70vh;overflow:auto;background:var(--win);border:1px solid var(--brd);border-radius:12px;padding:14px;display:none;z-index:10000;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#startMenu.open{display:block}
+#smSearch{width:100%;margin-top:10px}
+#smApps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.sm-app{padding:10px 4px;text-align:center;border-radius:8px;cursor:pointer;font-size:12px}
+.sm-app:hover{background:var(--win2)}
+.sm-app .e{font-size:26px;display:block;margin-bottom:4px}
+.window{position:absolute;min-width:280px;min-height:180px;background:var(--win);border:1px solid var(--brd);border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;overflow:hidden;resize:both}
+.window.max{inset:0!important;width:auto!important;height:auto!important;border-radius:0;resize:none}
+.titlebar{height:38px;background:var(--win2);display:flex;align-items:center;padding:0 10px;gap:8px;cursor:move;user-select:none;flex-shrink:0;touch-action:none}
+.titlebar .t{flex:1;font-size:14px}
+.titlebar button{width:30px;height:26px;border:0;border-radius:6px;background:transparent;color:var(--txt);cursor:pointer;font-size:13px}
+.titlebar button:hover{background:var(--brd)}
+.titlebar .x:hover{background:#e81123;color:#fff}
+.body{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0}
+textarea,input,select{font-family:inherit;font-size:14px;background:var(--win2);color:var(--txt);border:1px solid var(--brd);border-radius:6px;padding:8px;outline:none}
+textarea{resize:none}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-family:inherit;font-size:13px}
+.btn.g{background:var(--win2);color:var(--txt);border:1px solid var(--brd)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.grow{flex:1;min-height:0}
+.muted{color:var(--muted);font-size:12px}
+h3{font-size:14px;color:var(--muted);margin-top:6px}
+.doc{background:#fff;color:#111;border-radius:6px;padding:24px;overflow:auto;line-height:1.8;outline:none;border:1px solid var(--brd)}
+.doc:empty:before{content:attr(data-ph);color:#999}
+.grid-wrap{overflow:auto}
+.grid{border-collapse:collapse;direction:ltr}
+.grid th{background:var(--win2);color:var(--muted);font-weight:normal;font-size:12px;padding:4px 8px;border:1px solid var(--brd)}
+.grid td{border:1px solid var(--brd);padding:0}
+.grid input{width:90px;border:0;border-radius:0;padding:5px;background:transparent}
+.grid input:focus{background:var(--win2);outline:2px solid var(--acc)}
+.split{display:flex;gap:8px}
+.split>*{flex:1;min-width:0}
+.src{font-family:Consolas,monospace;font-size:13px}
+iframe{background:#fff;border:1px solid var(--brd);border-radius:6px}
+.disp{font-size:28px;text-align:right;direction:ltr}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex:1}
+.keys .btn{font-size:20px}
+.term{background:#0c0c0c;color:#3fe03f;font-family:Consolas,monospace;font-size:13px;padding:10px;border-radius:6px;overflow:auto;cursor:text}
+.term .out div{white-space:pre-wrap;word-break:break-word}
+.line{display:flex;gap:6px}
+.cmd{flex:1;background:transparent;border:0;color:#3fe03f;padding:0;font-family:inherit;font-size:13px}
+.chat{overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.bub{background:var(--win2);padding:8px 12px;border-radius:12px;max-width:85%;align-self:flex-start;line-height:1.6}
+.bub.me{background:var(--acc);color:#fff;align-self:flex-end}
+.sw{width:56px;height:40px;border-radius:8px;cursor:pointer;border:2px solid var(--brd)}
+</style>
+</head>
+<body>
+<div id="desktop"><div id="icons"></div></div>
+
+<div id="startMenu">
+  <div>👤 <b>Seyoufy</b> <span class="muted">— السيوفي أونلاين</span></div>
+  <input id="smSearch">
+  <div id="smApps"></div>
+  <div class="row"><span class="grow"></span><button class="btn g" id="powerBtn">⏻</button></div>
+</div>
+
+<div id="taskbar">
+  <button id="startBtn"></button>
+  <div id="tasks"></div>
+  <div id="clock"></div>
+</div>
+
+<script>
+/* ===== التخزين ===== */
+const S={
+  get(k,d){try{const v=localStorage.getItem('seyoufy_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('seyoufy_'+k,JSON.stringify(v))}catch(e){}}
+};
+
+/* ===== اللغات ===== */
+const T={
+ ar:{start:'⊞ ابدأ',search:'دور على برنامج...',notes:'الملاحظات',writer:'المحرر',sheets:'الجداول',code:'محرر الكود',calc:'الحاسبة',terminal:'الترمينال',ai:'مساعد السيوفي',settings:'الإعدادات',save:'حفظ',saved:'اتحفظ ✓',download:'تنزيل',run:'تشغيل',send:'ابعت',
+  notesPh:'اكتب ملاحظاتك هنا... بتتحفظ لوحدها',writerPh:'اكتب مستندك هنا...',
+  aiHello:'أهلًا! أنا مساعد السيوفي 🤖 قولي مثلًا: "افتح المحرر" أو "افتح الجداول" أو "الساعة كام" أو "وضع ليلي".',aiPh:'اكتب رسالتك...',
+  aiDefault:'لسه بتعلم 😅 في النسخة الجاية هتوصل بذكاء اصطناعي حقيقي. دلوقتي أقدر أفتحلك البرامج، أقولك الوقت، أغير الوضع الليلي، أو أغير اللغة.',
+  opened:'فتحتلك',time:'الساعة دلوقتي',language:'اللغة',theme:'الشكل',dark:'ليلي',light:'نهاري',wallpaper:'الخلفية',
+  termHelp:'الأوامر: help, date, clear, echo, whoami, ls, open <app>, calc <expr>, theme dark|light, lang ar|en, about'},
+ en:{start:'⊞ Start',search:'Search apps...',notes:'Notes',writer:'Writer',sheets:'Sheets',code:'Code Editor',calc:'Calculator',terminal:'Terminal',ai:'Seyoufy Assistant',settings:'Settings',save:'Save',saved:'Saved ✓',download:'Download',run:'Run',send:'Send',
+  notesPh:'Write your notes here... they save automatically',writerPh:'Start writing your document...',
+  aiHello:'Hi! I\'m the Seyoufy assistant 🤖 Try: "open writer", "open sheets", "what time is it" or "dark mode".',aiPh:'Type a message...',
+  aiDefault:'Still learning 😅 The next version will connect to a real AI. For now I can open apps, tell the time, switch dark mode, or change the language.',
+  opened:'Opened',time:'Current time',language:'Language',theme:'Theme',dark:'Dark',light:'Light',wallpaper:'Wallpaper',
+  termHelp:'Commands: help, date, clear, echo, whoami, ls, open <app>, calc <expr>, theme dark|light, lang ar|en, about'}
+};
+let lang=S.get('lang','ar');
+const t=k=>T[lang][k]||k;
+const locale=()=>lang==='ar'?'ar-EG':'en-US';
+
+/* ===== أدوات ===== */
+function calc(ex){
+  ex=String(ex);
+  if(!/^[0-9+\-*/().%\s]+$/.test(ex)) throw new Error('bad');
+  return Function('"use strict";return ('+ex+')')();
+}
+function download(name,content,type){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));
+  a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function flash(btn){const o=btn.textContent;btn.textContent=t('saved');setTimeout(()=>btn.textContent=o,1200)}
+
+const DEFAULT_CODE='<h1 style="font-family:sans-serif;color:#2f81f7">أهلًا من السيوفي 👋</h1>\n<p>عدل الكود ودوس تشغيل</p>\n<button onclick="alert(\'شغال!\')">دوس هنا</button>';
+
+/* ===== البرامج ===== */
+const APPS={
+ notes:{icon:'📝',w:460,h:380,render(b){
+   b.innerHTML=`<textarea class="grow" placeholder="${t('notesPh')}"></textarea>`;
+   const ta=b.querySelector('textarea');ta.value=S.get('notes','');ta.oninput=()=>S.set('notes',ta.value);
+ }},
+ writer:{icon:'📄',w:720,h:500,render(b){
+   b.innerHTML=`<div class="row">
+     <button class="btn g" data-c="bold"><b>B</b></button>
+     <button class="btn g" data-c="italic"><i>I</i></button>
+     <button class="btn g" data-c="underline"><u>U</u></button>
+     <button class="btn g" data-c="formatBlock" data-v="h2">H</button>
+     <button class="btn g" data-c="formatBlock" data-v="p">¶</button>
+     <button class="btn g" data-c="insertUnorderedList">•</button>
+     <button class="btn g" data-c="justifyRight">⇥</button>
+     <button class="btn g" data-c="justifyCenter">≡</button>
+     <button class="btn g" data-c="justifyLeft">⇤</button>
+     <span class="grow"></span>
+     <button class="btn sv">${t('save')}</button>
+     <button class="btn g dl">${t('download')} .doc</button></div>
+     <div class="doc grow" contenteditable="true" data-ph="${t('writerPh')}"></div>`;
+   const doc=b.querySelector('.doc');doc.innerHTML=S.get('writer','');
+   b.querySelectorAll('[data-c]').forEach(x=>x.onmousedown=e=>{e.preventDefault();document.execCommand(x.dataset.c,false,x.dataset.v||null)});
+   const sv=b.querySelector('.sv');sv.onclick=()=>{S.set('writer',doc.innerHTML);flash(sv)};
+   b.querySelector('.dl').onclick=()=>download('seyoufy-document.doc','<html><head><meta charset="utf-8"></head><body dir="'+document.documentElement.dir+'">'+doc.innerHTML+'</body></html>','application/msword');
+ }},
+ sheets:{icon:'📊',w:700,h:460,render(b){
+   const cols='ABCDEF'.split(''),rows=15,data=S.get('sheet',{});
+   let h='<div class="row"><span class="muted" dir="ltr">=SUM(A1:A5) &nbsp; =A1*B1 &nbsp; =(A1+B1)/2</span><span class="grow"></span><button class="btn g csv">'+t('download')+' CSV</button></div><div class="grid-wrap grow"><table class="grid"><tr><th></th>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+   for(let r=1;r<=rows;r++) h+='<tr><th>'+r+'</th>'+cols.map(c=>'<td><input data-id="'+c+r+'"></td>').join('')+'</tr>';
+   b.innerHTML=h+'</table></div>';
+   const inputs=[...b.querySelectorAll('input[data-id]')];
+   const val=(id,d=0)=>{
+     if(d>30) return '#REF';
+     const raw=data[id]||'';
+     if(raw[0]!=='=') return raw;
+     try{
+       const ex=raw.slice(1).toUpperCase()
+        .replace(/SUM\(([A-F])(\d+):([A-F])(\d+)\)/g,(m,c1,r1,c2,r2)=>{
+          let s=0;const a=Math.min(c1.charCodeAt(0),c2.charCodeAt(0)),z=Math.max(c1.charCodeAt(0),c2.charCodeAt(0));
+          for(let c=a;c<=z;c++)for(let r=Math.min(+r1,+r2);r<=Math.max(+r1,+r2);r++)s+=parseFloat(val(String.fromCharCode(c)+r,d+1))||0;
+          return '('+s+')';})
+        .replace(/([A-F])(\d+)/g,(m,c,r)=>'('+(parseFloat(val(c+r,d+1))||0)+')');
+       return String(+Number(calc(ex)).toFixed(10));
+     }catch(e){return '#ERR'}
+   };
+   const refresh=()=>inputs.forEach(i=>{if(document.activeElement!==i)i.value=val(i.dataset.id)});
+   inputs.forEach(i=>{
+     i.onfocus=()=>{i.value=data[i.dataset.id]||''};
+     i.onblur=()=>{if(i.value)data[i.dataset.id]=i.value;else delete data[i.dataset.id];S.set('sheet',data);refresh()};
+     i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+   });
+   refresh();
+   b.querySelector('.csv').onclick=()=>{
+     let out='';for(let r=1;r<=rows;r++)out+=cols.map(c=>'"'+String(val(c+r)).replace(/"/g,'""')+'"').join(',')+'\n';
+     download('seyoufy-sheet.csv','\ufeff'+out,'text/csv');
+   };
+ }},
+ code:{icon:'💻',w:800,h:480,render(b){
+   b.innerHTML=`<div class="row"><span class="muted">HTML / CSS / JavaScript</span><span class="grow"></span><button class="btn run">▶ ${t('run')}</button></div>
+     <div class="split grow"><textarea class="src" spellcheck="false" dir="ltr"></textarea><iframe sandbox="allow-scripts allow-modals"></iframe></div>`;
+   const src=b.querySelector('.src'),fr=b.querySelector('iframe');
+   src.value=S.get('code',DEFAULT_CODE);
+   const run=()=>{S.set('code',src.value);fr.srcdoc=src.value};
+   b.querySelector('.run').onclick=run;
+   src.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const s=src.selectionStart;src.value=src.value.slice(0,s)+'  '+src.value.slice(src.selectionEnd);src.selectionStart=src.selectionEnd=s+2}};
+   run();
+ }},
+ calc:{icon:'🧮',w:300,h:430,render(b){
+   const keys=['C','(',')','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','⌫','='];
+   b.innerHTML='<input class="disp" readonly><div class="keys">'+keys.map(k=>'<button class="btn '+(/[0-9.]/.test(k)?'g':'')+'">'+k+'</button>').join('')+'</div>';
+   const d=b.querySelector('.disp');
+   b.querySelectorAll('.keys button').forEach(btn=>btn.onclick=()=>{
+     const k=btn.textContent;
+     if(d.value==='Error')d.value='';
+     if(k==='C')d.value='';
+     else if(k==='⌫')d.value=d.value.slice(0,-1);
+     else if(k==='='){try{d.value=+Number(calc(d.value)).toFixed(10)}catch(e){d.value='Error'}}
+     else d.value+=k;
+   });
+ }},
+ terminal:{icon:'⌨️',w:640,h:380,render(b){
+   b.innerHTML='<div class="term grow" dir="ltr"><div class="out"></div><div class="line"><span>seyoufy@online:~$</span><input class="cmd" autocomplete="off" spellcheck="false"></div></div>';
+   const out=b.querySelector('.out'),inp=b.querySelector('.cmd'),term=b.querySelector('.term');
+   const print=s=>{const p=document.createElement('div');p.textContent=s;out.appendChild(p);term.scrollTop=term.scrollHeight};
+   print('Seyoufy Online Terminal v0.1');print(t('termHelp'));
+   const hist=[];let hi=0;
+   inp.onkeydown=e=>{
+     if(e.key==='ArrowUp'&&hi>0){inp.value=hist[--hi];return}
+     if(e.key==='ArrowDown'){inp.value=hi<hist.length-1?hist[++hi]:(hi=hist.length,'');return}
+     if(e.key!=='Enter')return;
+     const line=inp.value.trim();inp.value='';print('$ '+line);if(!line)return;
+     hist.push(line);hi=hist.length;
+     const [c,...a]=line.split(/\s+/),arg=a.join(' ');
+     switch(c){
+       case 'help':print(t('termHelp'));break;
+       case 'date':print(new Date().toLocaleString(locale()));break;
+       case 'clear':out.innerHTML='';break;
+       case 'echo':print(arg);break;
+       case 'whoami':print('seyoufy');break;
+       case 'ls':print(Object.keys(APPS).join('  '));break;
+       case 'open':if(APPS[arg]){openApp(arg);print(t('opened')+' '+t(arg))}else print('app not found: '+arg);break;
+       case 'calc':try{print(calc(arg))}catch(x){print('Error')}break;
+       case 'theme':setTheme(arg==='light'?'light':'dark');print('theme: '+(arg||'dark'));break;
+       case 'lang':setLang(arg==='en'?'en':'ar');print('lang: '+(arg||'ar'));break;
+       case 'about':print('Seyoufy Online v0.1 — السيوفي أونلاين');break;
+       default:print(c+': command not found');
+     }
+   };
+   term.onclick=()=>inp.focus();setTimeout(()=>inp.focus(),50);
+ }},
+ ai:{icon:'🤖',w:420,h:480,render(b){
+   b.innerHTML=`<div class="chat grow"></div><div class="row"><input class="grow msg" placeholder="${t('aiPh')}"><button class="btn snd">${t('send')}</button></div>`;
+   const chat=b.querySelector('.chat'),msg=b.querySelector('.msg');
+   const add=(s,me)=>{const d=document.createElement('div');d.className='bub'+(me?' me':'');d.textContent=s;chat.appendChild(d);chat.scrollTop=chat.scrollHeight};
+   add(t('aiHello'));
+   const send=()=>{const s=msg.value.trim();if(!s)return;msg.value='';add(s,true);setTimeout(()=>add(aiReply(s)),300)};
+   b.querySelector('.snd').onclick=send;msg.onkeydown=e=>{if(e.key==='Enter')send()};
+ }},
+ settings:{icon:'⚙️',w:420,h:400,render(b){
+   const walls=[['#0f2027','#2c5364'],['#41295a','#2f0743'],['#134e5e','#71b280'],['#232526','#414345'],['#1e3c72','#2a5298'],['#8e2de2','#4a00e0']];
+   b.innerHTML=`<h3>${t('language')}</h3><div class="row"><button class="btn g" data-l="ar">العربية</button><button class="btn g" data-l="en">English</button></div>
+     <h3>${t('theme')}</h3><div class="row"><button class="btn g" data-t="dark">🌙 ${t('dark')}</button><button class="btn g" data-t="light">☀️ ${t('light')}</button></div>
+     <h3>${t('wallpaper')}</h3><div class="row">${walls.map((w,i)=>`<div class="sw" data-w="${i}" style="background:linear-gradient(135deg,${w[0]},${w[1]})"></div>`).join('')}</div>`;
+   b.querySelectorAll('[data-l]').forEach(x=>x.onclick=()=>setLang(x.dataset.l));
+   b.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>setTheme(x.dataset.t));
+   b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>setWall(walls[x.dataset.w]));
+ }}
+};
+
+/* ===== المساعد ===== */
+function aiReply(s){
+  const x=s.toLowerCase();
+  const map={notes:['ملاحظ','note'],writer:['محرر','وورد','مستند','word','writer'],sheets:['جدول','اكسل','إكسل','excel','sheet'],code:['كود','برمج','code'],calc:['حاسب','calc'],terminal:['ترمينال','terminal'],settings:['إعداد','اعداد','setting']};
+  for(const [id,kw] of Object.entries(map)) if(kw.some(k=>x.includes(k))){openApp(id);return t('opened')+' '+t(id)+' ✓'}
+  if(/الساعة|ساعة|وقت|time/.test(x)) return t('time')+': '+new Date().toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'});
+  if(/ليلي|dark/.test(x)){setTheme('dark');return '🌙 ✓'}
+  if(/نهاري|light/.test(x)){setTheme('light');return '☀️ ✓'}
+  if(/انجليزي|إنجليزي|english/.test(x)){setLang('en');return 'Language: English ✓'}
+  if(/عربي|arabic/.test(x)){setLang('ar');return 'اللغة: عربي ✓'}
+  return t('aiDefault');
+}
+
+/* ===== مدير الشبابيك ===== */
+const desktop=document.getElementById('desktop'),tasks=document.getElementById('tasks');
+let z=10,wid=0;const wins={};
+
+function focusWin(n){
+  const w=wins[n];if(!w)return;
+  w.el.style.zIndex=++z;
+  Object.values(wins).forEach(o=>o.task.classList.toggle('active',o.id===n));
+}
+function openApp(id){
+  const ex=Object.values(wins).find(w=>w.app===id);
+  if(ex){ex.el.style.display='flex';focusWin(ex.id);return}
+  const app=APPS[id],n=++wid,el=document.createElement('div');
+  el.className='window';
+  const W=Math.min(app.w||560,innerWidth-20),H=Math.min(app.h||400,innerHeight-70);
+  el.style.width=W+'px';el.style.height=H+'px';
+  el.style.left=Math.max(5,(innerWidth-W)/2+(n%5)*24-48)+'px';
+  el.style.top=Math.max(5,(innerHeight-48-H)/2+(n%5)*24-48)+'px';
+  el.innerHTML='<div class="titlebar"><span>'+app.icon+'</span><span class="t"></span><button class="mn">—</button><button class="mx">▢</button><button class="x">✕</button></div><div class="body"></div>';
+  desktop.appendChild(el);
+  const task=document.createElement('button');task.className='task';tasks.appendChild(task);
+  const rec={id:n,app:id,el,task};wins[n]=rec;
+  app.render(el.querySelector('.body'));
+  const bar=el.querySelector('.titlebar');
+  el.querySelector('.x').onclick=()=>{el.remove();task.remove();delete wins[n]};
+  el.querySelector('.mn').onclick=()=>{el.style.display='none';task.classList.remove('active')};
+  el.querySelector('.mx').onclick=()=>el.classList.toggle('max');
+  bar.ondblclick=()=>el.classList.toggle('max');
+  el.addEventListener('pointerdown',()=>focusWin(n));
+  bar.addEventListener('pointerdown',e=>{
+    if(e.target.tagName==='BUTTON'||el.classList.contains('max'))return;
+    const sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
+    const mv=ev=>{el.style.left=Math.max(-200,ev.clientX-sx)+'px';el.style.top=Math.max(0,ev.clientY-sy)+'px'};
+    const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up)};
+    document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);
+  });
+  task.onclick=()=>{
+    if(el.style.display==='none'||!task.classList.contains('active')){el.style.display='flex';focusWin(n)}
+    else{el.style.display='none';task.classList.remove('active')}
+  };
+  updateTitles();focusWin(n);
+}
+function updateTitles(){
+  Object.values(wins).forEach(w=>{w.el.querySelector('.t').textContent=t(w.app);w.task.textContent=APPS[w.app].icon+' '+t(w.app)});
+}
+
+/* ===== سطح المكتب وقايمة ابدأ ===== */
+const coarse=matchMedia('(pointer:coarse)').matches;
+function renderIcons(){
+  const box=document.getElementById('icons');box.innerHTML='';
+  Object.keys(APPS).forEach(id=>{
+    const d=document.createElement('div');d.className='icon';
+    d.innerHTML='<span class="e">'+APPS[id].icon+'</span><span>'+t(id)+'</span>';
+    d.onclick=()=>{if(coarse)openApp(id);else{box.querySelectorAll('.icon').forEach(i=>i.classList.remove('sel'));d.classList.add('sel')}};
+    d.ondblclick=()=>openApp(id);
+    box.appendChild(d);
+  });
+}
+const startMenu=document.getElementById('startMenu'),smSearch=document.getElementById('smSearch'),startBtn=document.getElementById('startBtn');
+function renderStart(){
+  const q=smSearch.value.trim().toLowerCase(),box=document.getElementById('smApps');box.innerHTML='';
+  Object.keys(APPS).filter(id=>!q||t(id).toLowerCase().includes(q)||id.includes(q)).forEach(id=>{
+    const d=document.createElement('div');d.className='sm-app';
+    d.innerHTML='<span class="e">'+APPS[id].icon+'</span>'+t(id);
+    d.onclick=()=>{openApp(id);startMenu.classList.remove('open')};
+    box.appendChild(d);
+  });
+}
+startBtn.onclick=e=>{e.stopPropagation();startMenu.classList.toggle('open');smSearch.value='';renderStart();if(startMenu.classList.contains('open')&&!coarse)smSearch.focus()};
+smSearch.oninput=renderStart;
+smSearch.onkeydown=e=>{if(e.key==='Enter'){const f=document.querySelector('.sm-app');if(f)f.click()}};
+document.addEventListener('click',e=>{if(!startMenu.contains(e.target))startMenu.classList.remove('open')});
+document.getElementById('powerBtn').onclick=()=>location.reload();
+
+/* ===== الإعدادات ===== */
+function setLang(l){
+  lang=l;S.set('lang',l);
+  document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  startBtn.textContent=t('start');smSearch.placeholder=t('search');
+  renderIcons();renderStart();updateTitles();tick();
+}
+function setTheme(th){document.body.classList.toggle('light',th==='light');S.set('theme',th)}
+function setWall(w){document.documentElement.style.setProperty('--bg1',w[0]);document.documentElement.style.setProperty('--bg2',w[1]);S.set('wall',w)}
+
+/* ===== الساعة ===== */
+function tick(){
+  const d=new Date();
+  document.getElementById('clock').innerHTML=d.toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'})+'<br>'+d.toLocaleDateString(locale());
+}
+setInterval(tick,10000);
+
+/* ===== التشغيل ===== */
+setTheme(S.get('theme','dark'));
+const wall=S.get('wall',null);if(wall)setWall(wall);
+setLang(lang);
+if(!S.get('visited',false)){S.set('visited',true);openApp('ai')}
+</script>
+</body>
+</html>
